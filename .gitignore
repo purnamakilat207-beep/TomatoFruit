@@ -3,3 +3,18 @@ __pycache__/
 *.pyc
 static/uploads/
 .env
+
+# Android
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+# APK yang dibagikan melalui GitHub
+!app-release/
+!app-release/*.apk
