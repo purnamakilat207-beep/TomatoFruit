@@ -27,29 +27,6 @@ Versi web memungkinkan pengguna memilih gambar tomat melalui browser untuk menda
 - TensorFlow / Keras
 - HTML dan CSS
 
-## 📱 Versi Android
-
-Versi Android dikembangkan menggunakan Kotlin dan Jetpack Compose.
-
-Saat ini aplikasi Android masih dalam tahap pengembangan awal. Fitur yang tersedia adalah:
-- Menampilkan halaman utama aplikasi.
-- Memilih gambar tomat dari galeri.
-- Menampilkan gambar yang telah dipilih.
-
-**Catatan:** Fitur klasifikasi menggunakan model CNN dan kamera masih dalam tahap pengembangan. APK yang tersedia saat ini merupakan versi pengujian tampilan aplikasi.
-
-## 📥 Download Aplikasi Android
-
-Untuk mencoba aplikasi Android:
-
-1. Buka folder `app-release` pada repository ini.
-2. Pilih file `TomatoFruit-v0.1.0-debug.apk`.
-3. Klik tombol **Download raw file**.
-4. Buka file APK melalui HP Android.
-5. Jika diminta, izinkan pemasangan aplikasi dari sumber tersebut.
-
-> APK ini merupakan versi pengujian. Android mungkin menampilkan peringatan karena aplikasi belum didistribusikan melalui Play Store.
-
 ## 🧠 Model CNN
 
 Model klasifikasi dikembangkan menggunakan dataset gambar buah tomat.
