@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TomatoFruit | AI Tomato Classification</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="/" class="brand">
+            <span>🍅</span> TomatoFruit
+        </a>
+        <div class="nav-links">
+            <a href="/">Beranda</a>
+            <a href="#klasifikasi">Klasifikasi</a>
+            <a href="#tentang">Tentang</a>
+        </div>
+        <span class="nav-status">● AI System</span>
+    </nav>
+
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <span class="eyebrow">AI-POWERED TOMATO CLASSIFICATION</span>
+                <h1>Kenali Kondisi Buah Tomat dengan <span>Artificial Intelligence.</span></h1>
+                <p>
+                    Periksa kondisi buah tomat dengan mudah melalui gambar
+                    atau kamera langsung menggunakan teknologi
+                    Convolutional Neural Network.
+                </p>
+                <a href="#klasifikasi" class="hero-button">Mulai Pemeriksaan →</a>
+            </div>
+
+            <div class="hero-image">
+                <img src="https://images.unsplash.com/photo-1546094096-0df4bcaaa337?w=900"
+                     alt="Buah tomat segar">
+                <div class="image-caption">
+                    <span>🍅</span>
+                    <div>
+                        <strong>Smart Tomato Analysis</strong>
+                        <small>Powered by CNN Technology</small>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="classification" id="klasifikasi">
+            <div class="section-heading">
+                <span class="eyebrow">CLASSIFICATION CENTER</span>
+                <h2>Mulai Pemeriksaan</h2>
+                <p>Pilih metode pemeriksaan yang ingin Anda gunakan.</p>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data" id="classifyForm">
+
+                <div class="source-grid">
+                    <div class="source-card">
+                        <div class="source-icon">📁</div>
+                        <h3>Upload Gambar</h3>
+                        <p>Pilih foto buah tomat dari perangkat Anda.</p>
+
+                        <label for="gambar" class="upload-label">
+                            Pilih Gambar
+                        </label>
+                        <input type="file" id="gambar" name="gambar"
+                               accept="image/png,image/jpeg,image/webp">
+                    </div>
+
+                    <div class="source-card camera-card">
+                        <div class="camera-title">
+                            <div>
+                                <div class="source-icon">📷</div>
+                                <h3>Kamera Langsung</h3>
+                                <p>Ambil foto buah tomat secara langsung.</p>
+                            </div>
+                            <span class="camera-status" id="cameraStatus">Belum aktif</span>
+                        </div>
+
+                        <video id="camera" autoplay playsinline></video>
+                        <canvas id="canvas" hidden></canvas>
+
+                        <div class="camera-actions">
+                            <button type="button" id="startCamera" class="secondary-btn">
+                                Aktifkan Kamera
+                            </button>
+                            <button type="button" id="takePhoto" class="secondary-btn" disabled>
+                                Ambil Foto
+                            </button>
+                        </div>
+
+                        <p id="cameraMessage" class="camera-message">
+                            Izinkan akses kamera ketika browser memintanya.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="preview-box" id="previewBox" hidden>
+                    <h3>Pratinjau Gambar</h3>
+                    <img id="previewImage" alt="Pratinjau buah tomat">
+                </div>
+
+                <button type="submit" class="classify-btn">
+                    Mulai Klasifikasi →
+                </button>
+            </form>
+
+            {% if error %}
+            <div class="error-message">{{ error }}</div>
+            {% endif %}
+
+            {% if prediction %}
+            <div class="result-section">
+                <span class="eyebrow">ANALYSIS RESULT</span>
+                <h2>Hasil Klasifikasi</h2>
+                <img class="result-image"
+                     src="{{ url_for('static', filename='uploads/' + image_file) }}"
+                     alt="Gambar buah tomat">
+                <div class="result-label">
+                    <h3>{{ prediction }}</h3>
+                    <p>Tingkat Keyakinan Model</p>
+                    <strong>{{ "%.2f"|format(confidence) }}%</strong>
+                </div>
+            </div>
+            {% endif %}
+        </section>
+
+        <section class="about" id="tentang">
+            <span class="eyebrow">ABOUT TOMATOFRUIT</span>
+            <h2>Teknologi di Balik Pemeriksaan</h2>
+            <p>
+                TomatoFruit menggunakan Convolutional Neural Network (CNN)
+                untuk mengidentifikasi kondisi buah tomat berdasarkan
+                karakteristik visual gambar.
+            </p>
+            <div class="technology-tags">
+                <span>Python</span>
+                <span>TensorFlow</span>
+                <span>Flask</span>
+                <span>Convolutional Neural Network</span>
+            </div>
+        </section>
+    </main>
+
+    <footer id="footer">
+        <strong>🍅 TomatoFruit</strong>
+        <p>AI-Based Tomato Condition Classification</p>
+        <small>© 2026 TomatoFruit. All rights reserved.</small>
+    </footer>
+
+    <script>
+        const camera = document.getElementById("camera");
+        const canvas = document.getElementById("canvas");
+        const gambar = document.getElementById("gambar");
+        const startButton = document.getElementById("startCamera");
+        const takeButton = document.getElementById("takePhoto");
+        const status = document.getElementById("cameraStatus");
+        const message = document.getElementById("cameraMessage");
+        const previewBox = document.getElementById("previewBox");
+        const previewImage = document.getElementById("previewImage");
+
+        let cameraStream = null;
+
+        startButton.addEventListener("click", async () => {
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: "environment" },
+                    audio: false
+                });
+
+                camera.srcObject = cameraStream;
+                camera.style.display = "block";
+                takeButton.disabled = false;
+                status.textContent = "Kamera aktif";
+                message.textContent = "Arahkan kamera ke buah tomat.";
+                startButton.textContent = "Kamera Aktif";
+            } catch (error) {
+                message.textContent =
+                    "Kamera tidak dapat diakses. Periksa izin kamera browser.";
+            }
+        });
+
+        takeButton.addEventListener("click", () => {
+            if (!cameraStream || !camera.videoWidth) return;
+
+            canvas.width = camera.videoWidth;
+            canvas.height = camera.videoHeight;
+
+            canvas.getContext("2d").drawImage(
+                camera, 0, 0, canvas.width, canvas.height
+            );
+
+            canvas.toBlob(blob => {
+                if (!blob) return;
+
+                const file = new File([blob], "foto_tomat.jpg", {
+                    type: "image/jpeg"
+                });
+
+                const transfer = new DataTransfer();
+                transfer.items.add(file);
+                gambar.files = transfer.files;
+
+                previewImage.src = URL.createObjectURL(blob);
+                previewBox.hidden = false;
+                message.textContent = "Foto berhasil diambil. Siap diklasifikasi.";
+
+                cameraStream.getTracks().forEach(track => track.stop());
+                camera.srcObject = null;
+                camera.style.display = "none";
+                cameraStream = null;
+
+                takeButton.disabled = true;
+                status.textContent = "Foto berhasil diambil";
+                startButton.textContent = "Aktifkan Kamera Lagi";
+            }, "image/jpeg", 0.95);
+        });
+
+        gambar.addEventListener("change", () => {
+            if (gambar.files.length > 0) {
+                previewImage.src = URL.createObjectURL(gambar.files[0]);
+                previewBox.hidden = false;
+                message.textContent = "Gambar berhasil dipilih.";
+            }
+        });
+
+        window.addEventListener("beforeunload", () => {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+
+</body>
+</html>
