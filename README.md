@@ -12,7 +12,7 @@ Model menggunakan **Convolutional Neural Network (CNN)** dengan **transfer learn
 
 Keduanya menyediakan unggah gambar, kamera langsung, persentase kelas, dan **Grad-CAM**.
 
-## 🌐 Demo Online
+## 🌐  Online
 
 **https://purnamakilat207-beep.github.io/TomatoFruit/**
 
