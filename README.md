@@ -5,7 +5,18 @@
 - **CLEAR** — buah tomat dalam kondisi baik, tidak menunjukkan kerusakan.
 - **DEFECTED** — buah tomat menunjukkan kerusakan atau cacat.
 
-Model menggunakan **Convolutional Neural Network (CNN)** dengan **transfer learning MobileNetV2**, lalu dijalankan melalui aplikasi web **Flask** yang menyediakan unggah gambar, kamera langsung, dan **Grad-CAM** untuk melihat area yang diperhatikan model.
+Model menggunakan **Convolutional Neural Network (CNN)** dengan **transfer learning MobileNetV2**. Ada dua versi aplikasi:
+
+- **Demo online** — situs statis di GitHub Pages yang menjalankan model langsung di browser dengan **TensorFlow.js**. Bisa dibuka tanpa server dan tanpa menjalankan laptop.
+- **Versi Flask** — aplikasi Python lengkap di repository ini untuk dijalankan secara lokal atau lewat Docker.
+
+Keduanya menyediakan unggah gambar, kamera langsung, persentase kelas, dan **Grad-CAM**.
+
+## 🌐 Demo Online
+
+**https://purnamakilat207-beep.github.io/TomatoFruit/**
+
+Semua perhitungan terjadi di browser pengunjung; gambar tidak dikirim ke server. Grad-CAM dihitung dari gradien output sigmoid terhadap feature map terakhir MobileNetV2, sama seperti versi Flask.
 
 ## ✨ Fitur
 
@@ -15,6 +26,7 @@ Model menggunakan **Convolutional Neural Network (CNN)** dengan **transfer learn
 - **Grad-CAM** untuk memvisualisasikan area gambar yang paling memengaruhi prediksi.
 - Halaman penjelasan model: alur black box, white box, arsitektur, dan batasan model.
 - Tampilan responsif untuk laptop dan ponsel.
+- Demo online tanpa server (TensorFlow.js di GitHub Pages).
 
 ## 📊 Hasil Model
 
@@ -45,7 +57,7 @@ Threshold **0,35** dipilih dari data validasi (bukan data uji) dengan F1-score k
 | Input | 224 × 224 × 3 (RGB) |
 | Output | 1 nilai sigmoid = P(DEFECTED) |
 | Parameter | 2.430.273 (9,27 MB) |
-| Normalisasi | Layer `Rescaling` di dalam model (0–255 → −1…1) |
+| Normalisasi | Layer `Rescaling` di dalam model (0–255 → −1…1); pada demo TensorFlow.js normalisasi yang sama diterapkan di JavaScript |
 | Training | 2 tahap: feature extraction (MobileNetV2 dibekukan), lalu fine-tuning 40 layer terakhir |
 | Augmentasi | Flip, rotasi, zoom, kontras, brightness |
 | File model | `models/tomato_clear_defected_v2.keras` |
@@ -67,12 +79,18 @@ TomatoFruit/
 ├── models/
 │   └── tomato_clear_defected_v2.keras
 ├── templates/
-│   └── index.html                # Halaman web
+│   └── index.html                # Halaman web versi Flask
 ├── static/
 │   ├── css/style.css
 │   └── js/main.js
+├── docs/                         # Demo online (GitHub Pages)
+│   ├── index.html
+│   ├── css/style.css
+│   ├── js/app.js                 # Inferensi + Grad-CAM di browser
+│   ├── js/tf.min.js              # TensorFlow.js
+│   └── model/                    # Model hasil konversi (graph model)
 ├── assets/                       # Gambar untuk README
-├── Dockerfile                    # Untuk deploy (Hugging Face Spaces)
+├── Dockerfile                    # Opsional: jalankan lewat Docker
 ├── requirements.txt              # Dependensi lokal
 ├── requirements-docker.txt       # Dependensi container
 └── README.md
@@ -125,7 +143,16 @@ Buka `http://localhost:7860`.
 
 ## ☁️ Deploy
 
-Repository ini disiapkan untuk **Hugging Face Spaces** (Docker SDK, port 7860). Space menjalankan aplikasi Flask yang sama, termasuk Grad-CAM, sehingga dapat dibuka tanpa menjalankan laptop.
+**Demo online (GitHub Pages).** Folder `docs/` berisi situs statis yang memuat model hasil konversi TensorFlow.js. GitHub Pages menyajikan folder itu dari branch `main`; tidak perlu server Python. Untuk memperbarui demo, cukup ganti isi `docs/`.
+
+**Docker (opsional).** Versi Flask juga bisa dijalankan lewat Docker di mesin sendiri atau platform yang mendukung container:
+
+```bash
+docker build -t tomatofruit .
+docker run --rm -p 7860:7860 tomatofruit
+```
+
+Buka `http://localhost:7860`.
 
 ## 🧪 Pengujian
 
@@ -134,6 +161,7 @@ Repository ini disiapkan untuk **Hugging Face Spaces** (Docker SDK, port 7860). 
 | Black-box (fitur web) | 18/18 skenario lolos |
 | White-box (fungsi internal) | 26/26 pengujian lolos |
 | Uji foto nyata lewat web | 8/10 benar (2 DEFECTED terbaca CLEAR) |
+| Uji demo browser (10 foto) | 10/10 label sama dengan versi Python; selisih probabilitas ≤ 0,0002 |
 
 ## ⚠️ Keterbatasan
 

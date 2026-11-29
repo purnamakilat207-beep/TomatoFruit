@@ -1,0 +1,32 @@
+[
+ {
+  "name": "hidden_layer_1",
+  "kernel": [
+   1280,
+   128
+  ],
+  "bias": [
+   128
+  ]
+ },
+ {
+  "name": "hidden_layer_2",
+  "kernel": [
+   128,
+   64
+  ],
+  "bias": [
+   64
+  ]
+ },
+ {
+  "name": "output_layer",
+  "kernel": [
+   64,
+   1
+  ],
+  "bias": [
+   1
+  ]
+ }
+]

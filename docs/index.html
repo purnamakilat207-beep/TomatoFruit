@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TomatoFruit — Klasifikasi Kualitas Buah Tomat</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍅</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-max-mb="8">
+
+<header class="nav">
+  <a class="brand" href="#beranda"><span class="logo">🍅</span> TomatoFruit</a>
+  <nav>
+    <a href="#beranda" class="active">Beranda</a>
+    <a href="#analisis">Analisis</a>
+    <a href="#blackbox">Black Box</a>
+    <a href="#whitebox">White Box</a>
+    <a href="#model">Tentang Model</a>
+  </nav>
+</header>
+
+<main>
+<section id="beranda" class="hero reveal">
+  <span class="pill">CNN · MobileNetV2 · Transfer Learning</span>
+  <h1>Klasifikasi Kualitas <span class="grad">Buah Tomat</span></h1>
+  <p>Analisis kondisi buah tomat menggunakan Convolutional Neural Network dengan transfer learning MobileNetV2 — model berjalan langsung di browser kamu.</p>
+  <a href="#analisis" class="btn btn-primary btn-lg">Mulai Analisis</a>
+</section>
+
+<section id="analisis" class="section reveal">
+  <h2>Analisis Kualitas Tomat</h2>
+  <div class="grid-2">
+    <div class="card" id="inputCard">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="upload" role="tab">📁 Upload Gambar</button>
+        <button class="tab" data-tab="camera" role="tab">📷 Kamera</button>
+      </div>
+
+      <div id="paneUpload">
+        <div id="dropzone" class="dropzone" tabindex="0">
+          <div class="dz-icon">⬆️</div>
+          <strong>Tarik &amp; lepas gambar tomat di sini</strong>
+          <span>atau klik untuk memilih dari file / galeri</span>
+          <small>JPG, PNG, WEBP · maks 8 MB</small>
+          <input type="file" id="fileInput" accept="image/*" hidden>
+        </div>
+      </div>
+
+      <div id="paneCamera" hidden>
+        <div class="cam-box">
+          <video id="video" autoplay playsinline muted hidden></video>
+          <img id="snapshot" alt="Hasil foto" hidden>
+          <div id="camPlaceholder" class="cam-ph">Kamera belum aktif</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-outline" id="camStart">Aktifkan Kamera</button>
+          <button class="btn btn-primary" id="camShot" hidden>Ambil Foto</button>
+          <button class="btn btn-outline" id="camRetake" hidden>Ulang Foto</button>
+          <button class="btn btn-primary" id="camUse" hidden>Gunakan Foto</button>
+          <button class="btn btn-ghost" id="camStop" hidden>Matikan Kamera</button>
+        </div>
+        <p class="hint" id="camHint">Kamera memerlukan HTTPS atau localhost. Jika tidak tersedia, gunakan Upload Gambar.</p>
+      </div>
+
+      <div id="previewBox" class="preview" hidden>
+        <img id="previewImg" alt="Preview tomat">
+        <div class="meta">
+          <div><strong id="metaName">-</strong><br><small id="metaInfo">-</small></div>
+          <div class="btn-row">
+            <button class="btn btn-outline btn-sm" id="btnChange">Ganti</button>
+            <button class="btn btn-ghost btn-sm danger" id="btnRemove">Hapus</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block glow" id="btnAnalyze" disabled>
+        <span class="spinner" hidden></span><span class="lbl">Analisis Kualitas Tomat</span>
+      </button>
+      <div class="progress" id="progress" hidden><div class="bar" id="progressBar"></div></div>
+      <p class="hint" id="progressText" hidden></p>
+      <p class="hint" id="modelStatus">Memuat model di browser… (sekali saja, ±10 MB)</p>
+      <p class="hint">Model ini cuma dilatih untuk dua kondisi tomat. Foto selain tomat tetap dipaksa jadi CLEAR atau DEFECTED, jadi hasilnya jangan dianggap valid.</p>
+    </div>
+
+    <div class="card" id="resultCard" aria-live="polite">
+      <div id="resEmpty" class="res-empty"><div class="dz-icon">🍅</div><p>Hasil analisis akan tampil di sini.</p></div>
+
+      <div id="resSkeleton" hidden>
+        <div class="sk sk-img"></div><div class="sk sk-label"></div><div class="sk sk-line"></div><div class="sk sk-bar"></div>
+      </div>
+
+      <div id="resResult" hidden>
+        <img id="resImg" class="res-img" alt="Gambar yang dianalisis">
+        <div id="badge" class="badge">-</div>
+        <p id="resDesc" class="res-desc"></p>
+        <div class="conf-head"><span>Keyakinan model</span><strong id="confText">0%</strong></div>
+        <div class="conf"><div id="confBar" class="conf-fill"></div></div>
+        <div class="stats">
+          <div><small>P(CLEAR)</small><strong id="pClear">-</strong></div>
+          <div><small>P(DEFECTED)</small><strong id="pDef">-</strong></div>
+          <div><small>Waktu inferensi</small><strong id="tInf">-</strong></div>
+        </div>
+        <p class="disclaimer">Hasil merupakan prediksi model machine learning berdasarkan gambar yang diberikan dan bukan pemeriksaan kualitas pangan secara profesional.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="blackbox" class="section reveal">
+  <h2>Black Box — Model Prediction</h2>
+  <p class="lead">Pada pendekatan black box, pengguna memberikan gambar buah tomat kepada model. Model memproses gambar tersebut dan menghasilkan prediksi CLEAR atau DEFECTED. Pengguna tidak perlu memahami seluruh perhitungan internal neural network untuk menggunakan sistem.</p>
+  <div class="flow">
+    <div class="card flow-card"><div class="dz-icon">🍅</div><strong>Gambar Tomat</strong><small id="bbInput">Belum ada input</small><img id="bbImg" alt="" hidden></div>
+    <div class="arrow">➜</div>
+    <div class="card flow-card dark"><div class="dz-icon">🧠</div><strong>Model MobileNetV2</strong><small>diperlakukan sebagai kotak tertutup</small></div>
+    <div class="arrow">➜</div>
+    <div class="card flow-card"><div class="dz-icon">✅</div><strong id="bbLabel">Hasil Klasifikasi</strong><small id="bbConf">CLEAR / DEFECTED</small></div>
+  </div>
+  <div class="card kv" id="bbData">
+    <div><small>Hasil prediksi</small><strong id="bbV1">-</strong></div>
+    <div><small>Probabilitas output (sigmoid)</small><strong id="bbV2">-</strong></div>
+    <div><small>Confidence</small><strong id="bbV3">-</strong></div>
+    <div><small>Waktu inferensi</small><strong id="bbV4">-</strong></div>
+  </div>
+</section>
+
+<section id="whitebox" class="section reveal">
+  <h2>White Box — Model Explainability</h2>
+  <p class="lead">Bagian ini membuka isi model: bagaimana gambar diubah langkah demi langkah hingga menjadi keputusan. Klik atau jalankan analisis untuk melihat tahapan menyala berurutan.</p>
+  <ol class="steps" id="steps">
+    <li><b>1. Input gambar</b><span>Foto buah tomat dari file atau kamera.</span></li>
+    <li><b>2. Preprocessing</b><span>Diubah ke RGB dan diperkecil menjadi 224 × 224 piksel.</span></li>
+    <li><b>3. Feature extractor</b><span>MobileNetV2 (pretrained ImageNet) membaca tepi, tekstur, dan warna.</span></li>
+    <li><b>4. Ekstraksi fitur</b><span>Dihasilkan feature map 7 × 7 × 1280 yang berisi ciri visual buah.</span></li>
+    <li><b>5. Global Average Pooling</b><span>Setiap feature map dirata-rata menjadi vektor 1280 angka.</span></li>
+    <li><b>6. Dense layer</b><span>Dense 128 → Dense 64 (ReLU) menggabungkan fitur menjadi keputusan.</span></li>
+    <li><b>7. Output sigmoid</b><span>1 neuron menghasilkan nilai 0–1 (probabilitas DEFECTED).</span></li>
+    <li><b>8. Keputusan</b><span id="stepDecision">Nilai ≥ threshold → DEFECTED, selain itu → CLEAR.</span></li>
+  </ol>
+
+  <h3>Arsitektur Model (dibaca langsung dari file .keras)</h3>
+  <div class="arch" id="arch"><div class="sk sk-line"></div></div>
+
+  <h3>Grad-CAM</h3>
+  <div class="card">
+    <div id="gcEmpty" class="res-empty"><p>Jalankan analisis untuk melihat Grad-CAM dari gambar kamu.</p></div>
+    <div id="gcBox" class="gc" hidden>
+      <figure><img id="gcOrig" alt="Input model"><figcaption>Input ke model (224×224)</figcaption></figure>
+      <figure><img id="gcHeat" alt="Grad-CAM"><figcaption>Grad-CAM</figcaption></figure>
+    </div>
+    <p class="hint">Grad-CAM dihitung dari gradien output sigmoid terhadap feature map terakhir MobileNetV2. Merah = area yang paling mendorong skor <b>DEFECTED</b>. Heatmap ini alat bantu interpretasi, bukan bukti pasti bahwa model “benar”. Pada tomat CLEAR, heatmap bisa tampak lemah atau tersebar.</p>
+  </div>
+</section>
+
+<section id="model" class="section reveal">
+  <h2>Tentang Model</h2>
+  <div class="card kv" id="modelInfo"><div><small>Memuat...</small></div></div>
+  <p class="hint">Versi online ini menjalankan model yang sama dengan versi Flask, tetapi langsung di browser memakai TensorFlow.js. Hasil prediksi bisa berbeda tipis karena cara memperkecil gambar di browser sedikit berbeda dari library Python.</p>
+</section>
+</main>
+
+<footer>
+  <p>🍅 TomatoFruit · Proyek Computer Vision — Kecerdasan Buatan</p>
+  <p class="disclaimer">Hasil merupakan prediksi model machine learning berdasarkan gambar yang diberikan dan bukan pemeriksaan kualitas pangan secara profesional.</p>
+</footer>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<script src="js/tf.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
